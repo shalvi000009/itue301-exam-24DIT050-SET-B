@@ -107,21 +107,33 @@ export default function MyAppointmentsPage() {
         onClose={() => setToast({ message: "", type: "success" })}
       />
 
-      <div className="page-header">
-        <h1>My Appointments</h1>
-        <p className="page-subtitle">
-          Track upcoming visits, filter by status or mode, and cancel booked slots.
-        </p>
+      <div className="page-banner">
+        <img
+          src="/images/appointments-banner.jpg"
+          alt="Calm private clinic waiting lounge with stone walls and gold lighting"
+          loading="lazy"
+          className="page-banner-img"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+        <div className="page-banner-overlay" aria-hidden="true" />
+        <div className="page-banner-content">
+          <h1>My Appointments</h1>
+          <p className="page-subtitle">
+            Track upcoming visits, filter by status or mode, and cancel booked slots.
+          </p>
+        </div>
       </div>
 
       {loading && (
         <div className="cards-grid" aria-label="Loading appointments">
           {[1, 2, 3].map((item) => (
             <div key={item} className="card">
-              <div className="skeleton" style={{ height: "20px", width: "45%", marginBottom: "0.75rem" }} />
-              <div className="skeleton" style={{ height: "24px", width: "75%", marginBottom: "1rem" }} />
-              <div className="skeleton" style={{ height: "64px", marginBottom: "0.9rem" }} />
-              <div className="skeleton" style={{ height: "28px", width: "35%" }} />
+              <div className="skeleton" style={{ height: "18px", width: "45%", marginBottom: "12px" }} />
+              <div className="skeleton" style={{ height: "26px", width: "75%", marginBottom: "16px" }} />
+              <div className="skeleton" style={{ height: "68px", marginBottom: "16px" }} />
+              <div className="skeleton" style={{ height: "32px", width: "38%" }} />
             </div>
           ))}
         </div>
@@ -136,50 +148,91 @@ export default function MyAppointmentsPage() {
       {!loading && !error && (
         <>
           {cancelError && (
-            <div className="alert alert-error" role="alert" style={{ marginBottom: "1rem" }}>
+            <div className="alert alert-error" role="alert" style={{ marginBottom: "16px" }}>
               {cancelError}
             </div>
           )}
 
-          <div className="filters-bar">
-            <div className="field">
-              <label htmlFor="statusFilter">Filter by Status</label>
-              <select
-                id="statusFilter"
-                aria-label="Filter appointments by status"
-                className="select"
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                {STATUS_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="appointments-toolbar">
+            <p className="muted" style={{ marginBottom: 0 }}>
+              Showing <strong className="mono">{filteredAppointments.length}</strong> of{" "}
+              <strong className="mono">{appointments.length}</strong> appointments
+            </p>
 
-            <div className="field">
-              <label htmlFor="typeFilter">Filter by Visit Type</label>
-              <select
-                id="typeFilter"
-                aria-label="Filter appointments by visit type"
-                className="select"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-              >
-                {VISIT_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
+            <div className="pill-toolbar">
+              <div className="pill-filter-group">
+                <label htmlFor="statusFilter">Status</label>
+                <select
+                  id="statusFilter"
+                  aria-label="Filter appointments by status"
+                  className="pill-select"
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                >
+                  {STATUS_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="pill-filter-group">
+                <label htmlFor="typeFilter">Type</label>
+                <select
+                  id="typeFilter"
+                  aria-label="Filter appointments by visit type"
+                  className="pill-select"
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                >
+                  {VISIT_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
           {filteredAppointments.length === 0 ? (
-            <div className="card">
-              <h2 style={{ fontSize: "1.15rem" }}>No appointments found</h2>
+            <div className="card empty-state">
+              <svg
+                width="56"
+                height="56"
+                viewBox="0 0 64 64"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="10"
+                  y="14"
+                  width="44"
+                  height="40"
+                  rx="8"
+                  fill="#faf7f0"
+                  stroke="#b8924a"
+                  strokeWidth="2.5"
+                />
+                <path d="M10 25H54" stroke="#e6dfcf" strokeWidth="2.5" />
+                <path
+                  d="M22 9V18M42 9V18"
+                  stroke="#0b2b24"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M24 38L29.5 43.5L40 33"
+                  stroke="#0f6b52"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <h2 style={{ fontSize: "1.25rem", marginBottom: 0 }}>
+                No appointments found
+              </h2>
               <p className="muted">
                 {appointments.length === 0
                   ? "You have not booked any clinic appointments yet."

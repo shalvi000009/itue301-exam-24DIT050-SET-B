@@ -12,11 +12,11 @@ const DoctorPanel = React.lazy(() => import("./pages/DoctorPanel"));
 // Styled loading fallback matching the clinic card design system.
 function DoctorToolsFallback() {
   return (
-    <div className="card" role="status" aria-live="polite">
-      <p style={{ fontWeight: 700, marginBottom: "0.75rem" }}>
+    <div className="card" role="status" aria-live="polite" style={{ borderColor: "var(--gold)" }}>
+      <p style={{ fontWeight: 700, color: "var(--forest)", marginBottom: "12px" }}>
         Loading doctor tools…
       </p>
-      <div className="skeleton" style={{ height: "22px", width: "60%", marginBottom: "0.6rem" }} />
+      <div className="skeleton" style={{ height: "22px", width: "60%", marginBottom: "10px" }} />
       <div className="skeleton" style={{ height: "54px", width: "100%" }} />
     </div>
   );
@@ -25,9 +25,12 @@ function DoctorToolsFallback() {
 // Simple fallback view for unknown routes.
 function NotFoundPage() {
   return (
-    <section className="card" style={{ maxWidth: "480px", margin: "2rem auto" }}>
-      <h1>404 — Page Not Found</h1>
-      <p className="muted">The page you requested does not exist.</p>
+    <section className="card not-found-card">
+      <div className="not-found-code">Error 404</div>
+      <h1>Page Not Found</h1>
+      <p className="muted">
+        The clinic page you requested could not be found.
+      </p>
       <Link to="/" className="btn btn-primary">
         Back to Home
       </Link>

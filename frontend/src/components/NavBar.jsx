@@ -9,6 +9,7 @@ export default function NavBar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [appointmentCount, setAppointmentCount] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const loadAppointmentCount = useCallback(async () => {
     if (!token || role === "doctor") {
@@ -35,7 +36,12 @@ export default function NavBar() {
     };
   }, [loadAppointmentCount]);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
   const handleLogout = () => {
+    setMenuOpen(false);
     logout();
     navigate("/");
   };
@@ -50,7 +56,24 @@ export default function NavBar() {
           <span>MediSlot</span>
         </Link>
 
-        <nav className="nav-links" aria-label="Main navigation">
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <span aria-hidden="true" style={{ fontSize: "1.2rem", lineHeight: 1 }}>
+            {menuOpen ? "✕" : "☰"}
+          </span>
+        </button>
+
+        <nav
+          id="primary-navigation"
+          className={`nav-links ${menuOpen ? "open" : ""}`}
+          aria-label="Main navigation"
+        >
           {!token ? (
             <Link
               to="/"

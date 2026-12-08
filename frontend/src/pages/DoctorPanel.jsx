@@ -101,18 +101,30 @@ export default function DoctorPanel() {
         onClose={() => setToast({ message: "", type: "success" })}
       />
 
-      <div className="page-header">
-        <h1>Doctor Panel</h1>
-        <p className="page-subtitle">
-          Today&apos;s clinic queue and forward-only appointment status updates.
-        </p>
+      <div className="page-banner">
+        <img
+          src="/images/doctor-panel.jpg"
+          alt="Physician desk with brass lamp and deep forest interior"
+          loading="lazy"
+          className="page-banner-img"
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
+        />
+        <div className="page-banner-overlay" aria-hidden="true" />
+        <div className="page-banner-content">
+          <h1>Doctor Panel</h1>
+          <p className="page-subtitle">
+            Today&apos;s clinic queue and forward-only appointment status updates.
+          </p>
+        </div>
       </div>
 
       <div className="card">
-        <h2 style={{ fontSize: "1.15rem", marginBottom: "1rem" }}>Status Updates</h2>
+        <h2 style={{ fontSize: "1.25rem", marginBottom: "16px" }}>Status Updates</h2>
 
         {error && (
-          <div className="alert alert-error" role="alert" style={{ marginBottom: "1rem" }}>
+          <div className="alert alert-error" role="alert" style={{ marginBottom: "16px" }}>
             {error}
           </div>
         )}
@@ -120,12 +132,37 @@ export default function DoctorPanel() {
         {loading ? (
           <div className="queue-list" aria-label="Loading today's queue">
             {[1, 2, 3].map((row) => (
-              <div key={row} className="skeleton" style={{ height: "72px" }} />
+              <div key={row} className="skeleton" style={{ height: "80px" }} />
             ))}
           </div>
         ) : queue.length === 0 ? (
-          <div style={{ padding: "0.75rem 0" }}>
-            <h3 style={{ fontSize: "1.05rem" }}>No appointments scheduled for today</h3>
+          <div className="empty-state">
+            <svg
+              width="52"
+              height="52"
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="32"
+                cy="32"
+                r="22"
+                fill="#faf7f0"
+                stroke="#b8924a"
+                strokeWidth="2.5"
+              />
+              <path
+                d="M32 20V32L40 37"
+                stroke="#0b2b24"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <h3 style={{ fontSize: "1.1rem", marginBottom: 0 }}>
+              No appointments scheduled for today
+            </h3>
             <p className="muted" style={{ marginBottom: 0 }}>
               New patient bookings for today will appear here automatically.
             </p>
@@ -139,8 +176,8 @@ export default function DoctorPanel() {
               return (
                 <div key={appt._id} className="queue-row">
                   <div className="queue-row-main">
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                      <span className="mono" style={{ fontWeight: 700 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <span className="mono" style={{ fontWeight: 700, color: "var(--forest)" }}>
                         {appt.appointmentNo}
                       </span>
                       <span className="mono muted">{appt.timeSlot}</span>
@@ -150,8 +187,14 @@ export default function DoctorPanel() {
                     </div>
                     <div>
                       <strong>{appt.patientId?.name || "Patient"}</strong>{" "}
+                      {appt.patientId?.phone && (
+                        <span className="mono muted" style={{ fontSize: "0.86rem" }}>
+                          ({appt.patientId.phone})
+                        </span>
+                      )}
+                      {" — "}
                       <span className="muted">
-                        with {appt.doctorId?.name || "Doctor"}
+                        {appt.doctorId?.name || "Doctor"}
                       </span>
                     </div>
                   </div>
@@ -179,6 +222,22 @@ export default function DoctorPanel() {
                         <span>
                           {isUpdating ? "Updating..." : "Move to next status"}
                         </span>
+                        {!isUpdating && (
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="12 5 19 12 12 19" />
+                          </svg>
+                        )}
                       </button>
                     )}
                   </div>
