@@ -13,6 +13,9 @@ const appointmentRoutes = require("./routes/appointmentRoutes");
 // Connect to MongoDB when the server starts.
 connectDB();
 
+// Register background event listeners once on startup.
+require("./listeners/reminderListener");
+
 const app = express();
 
 // 1. Log every incoming request and its response time.

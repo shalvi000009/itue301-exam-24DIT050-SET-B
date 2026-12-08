@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
 const asyncHandler = require("../utils/asyncHandler");
+const appointmentEvents = require("../events/appointmentEvents");
 
 // Strictly forward-only status transitions for clinic workflow.
 const NEXT_STATUS = {
@@ -73,6 +74,14 @@ const bookAppointment = asyncHandler(async (req, res) => {
   });
 
   await appointment.populate("doctorId", "name specialization");
+
+  // Emit reminder event after saving, without awaiting the listener so 201 returns fast.
+  appointmentEvents.emit("appointment-booked", {
+    appointmentNo: appointment.appointmentNo,
+    doctorName: doctor.name,
+    date: appointment.date.toISOString().slice(0, 10),
+    timeSlot: appointment.timeSlot
+  });
 
   // (g) Return 201 with the saved appointment.
   return res.status(201).json({
