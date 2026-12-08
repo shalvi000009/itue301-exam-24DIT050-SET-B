@@ -60,6 +60,7 @@ Base path: `/api/v1`
 | `POST` | `/api/v1/appointments` | Patient | Book appointment (server fee, clash check, async reminder) |
 | `GET` | `/api/v1/appointments/my` | Patient | List own appointments newest first with doctor populated |
 | `PATCH` | `/api/v1/appointments/:id/cancel` | Owner only | Cancel own `booked` appointment (`403` if not owner) |
+| `GET` | `/api/v1/appointments/doctor/today` | Doctor | List today's non-cancelled queue (all doctors if unlinked) |
 | `PATCH` | `/api/v1/appointments/:id/status` | Doctor | Advance status one step forward only |
 
 ## Richardson Maturity Model
