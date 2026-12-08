@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/api";
 import { useAuth } from "../context/AuthContext";
 import AppointmentCard from "../components/AppointmentCard";
+import Toast from "../components/Toast";
 
 const STATUS_OPTIONS = [
   "All",
@@ -23,6 +24,7 @@ export default function MyAppointmentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cancelError, setCancelError] = useState("");
+  const [toast, setToast] = useState({ message: "", type: "success" });
 
   const [status, setStatus] = useState("All");
   const [type, setType] = useState("All");
@@ -73,13 +75,20 @@ export default function MyAppointmentsPage() {
       setAppointments((prev) =>
         prev.map((item) => (item._id === updated._id ? updated : item))
       );
+      setToast({
+        message: `Appointment ${appointmentNo} cancelled`,
+        type: "success"
+      });
+      window.dispatchEvent(new Event("medislot:appointments-changed"));
     } catch (err) {
       if (err.status === 401) {
         logout();
         navigate("/");
         return;
       }
-      setCancelError(err.message || "Unable to cancel appointment");
+      const msg = err.message || "Unable to cancel appointment";
+      setCancelError(msg);
+      setToast({ message: msg, type: "error" });
     }
   };
 
@@ -92,6 +101,12 @@ export default function MyAppointmentsPage() {
 
   return (
     <section>
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast({ message: "", type: "success" })}
+      />
+
       <div className="page-header">
         <h1>My Appointments</h1>
         <p className="page-subtitle">
@@ -131,6 +146,7 @@ export default function MyAppointmentsPage() {
               <label htmlFor="statusFilter">Filter by Status</label>
               <select
                 id="statusFilter"
+                aria-label="Filter appointments by status"
                 className="select"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
@@ -147,6 +163,7 @@ export default function MyAppointmentsPage() {
               <label htmlFor="typeFilter">Filter by Visit Type</label>
               <select
                 id="typeFilter"
+                aria-label="Filter appointments by visit type"
                 className="select"
                 value={type}
                 onChange={(e) => setType(e.target.value)}

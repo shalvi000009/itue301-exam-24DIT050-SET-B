@@ -1,4 +1,6 @@
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { apiRequest } from "../api/api";
 import { useAuth } from "../context/AuthContext";
 
 // Navigation bar using React Router Links (no full page reloads).
@@ -6,6 +8,32 @@ export default function NavBar() {
   const { user, token, role, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [appointmentCount, setAppointmentCount] = useState(null);
+
+  const loadAppointmentCount = useCallback(async () => {
+    if (!token || role === "doctor") {
+      setAppointmentCount(null);
+      return;
+    }
+
+    try {
+      const res = await apiRequest("/appointments/my", { token });
+      setAppointmentCount((res.data || []).length);
+    } catch {
+      // Keep navigation usable even if the badge request fails.
+    }
+  }, [token, role]);
+
+  useEffect(() => {
+    loadAppointmentCount();
+    const handleRefresh = () => {
+      loadAppointmentCount();
+    };
+    window.addEventListener("medislot:appointments-changed", handleRefresh);
+    return () => {
+      window.removeEventListener("medislot:appointments-changed", handleRefresh);
+    };
+  }, [loadAppointmentCount]);
 
   const handleLogout = () => {
     logout();
@@ -53,7 +81,15 @@ export default function NavBar() {
                       location.pathname === "/my-appointments" ? "active" : ""
                     }`}
                   >
-                    My Appointments
+                    My appointments
+                    {appointmentCount !== null && (
+                      <span
+                        className="badge-count"
+                        aria-label={`${appointmentCount} appointments`}
+                      >
+                        {appointmentCount}
+                      </span>
+                    )}
                   </Link>
                 </>
               )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/api";
 import { useAuth } from "../context/AuthContext";
+import Toast from "../components/Toast";
 
 const TIME_SLOTS = [
   "09:00",
@@ -38,6 +39,7 @@ export default function BookAppointmentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [bookedAppointmentNo, setBookedAppointmentNo] = useState("");
+  const [toast, setToast] = useState({ message: "", type: "success" });
 
   useEffect(() => {
     let active = true;
@@ -61,7 +63,9 @@ export default function BookAppointmentPage() {
           navigate("/");
           return;
         }
-        setError(err.message || "Unable to load doctors");
+        const msg = err.message || "Unable to load doctors";
+        setError(msg);
+        setToast({ message: msg, type: "error" });
       } finally {
         if (active) setLoadingDoctors(false);
       }
@@ -98,14 +102,22 @@ export default function BookAppointmentPage() {
         })
       });
 
-      setBookedAppointmentNo(res.data?.appointmentNo || "");
+      const apptNo = res.data?.appointmentNo || "";
+      setBookedAppointmentNo(apptNo);
+      setToast({
+        message: `Appointment ${apptNo} booked successfully`,
+        type: "success"
+      });
+      window.dispatchEvent(new Event("medislot:appointments-changed"));
     } catch (err) {
       if (err.status === 401) {
         logout();
         navigate("/");
         return;
       }
-      setError(err.message || "Unable to book appointment");
+      const msg = err.message || "Unable to book appointment";
+      setError(msg);
+      setToast({ message: msg, type: "error" });
     } finally {
       setSubmitting(false);
     }
@@ -113,6 +125,12 @@ export default function BookAppointmentPage() {
 
   return (
     <section style={{ maxWidth: "620px", margin: "0 auto" }}>
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast({ message: "", type: "success" })}
+      />
+
       <div className="page-header">
         <h1>Book Appointment</h1>
         <p className="page-subtitle">
@@ -143,12 +161,18 @@ export default function BookAppointmentPage() {
             <div className="skeleton" style={{ height: "42px" }} />
             <div className="skeleton" style={{ height: "42px" }} />
           </div>
+        ) : doctors.length === 0 ? (
+          <div>
+            <h2 style={{ fontSize: "1.1rem" }}>No doctors available</h2>
+            <p className="muted">Please check back later when clinic doctors are listed.</p>
+          </div>
         ) : (
           <form className="form-stack" onSubmit={handleSubmit}>
             <div className="field">
               <label htmlFor="doctor">Doctor</label>
               <select
                 id="doctor"
+                aria-label="Select Doctor"
                 className="select"
                 value={doctorId}
                 onChange={(e) => setDoctorId(e.target.value)}
@@ -172,9 +196,10 @@ export default function BookAppointmentPage() {
             </div>
 
             <div className="field">
-              <label htmlFor="date">Date</label>
+              <label htmlFor="date">Date (past dates disabled)</label>
               <input
                 id="date"
+                aria-label="Appointment Date"
                 type="date"
                 className="input"
                 min={today}
@@ -188,6 +213,7 @@ export default function BookAppointmentPage() {
               <label htmlFor="timeSlot">Time Slot</label>
               <select
                 id="timeSlot"
+                aria-label="Time Slot"
                 className="select mono"
                 value={timeSlot}
                 onChange={(e) => setTimeSlot(e.target.value)}
@@ -205,6 +231,7 @@ export default function BookAppointmentPage() {
               <label htmlFor="visitType">Visit Type</label>
               <select
                 id="visitType"
+                aria-label="Visit Type"
                 className="select"
                 value={visitType}
                 onChange={(e) => setVisitType(e.target.value)}
@@ -236,7 +263,8 @@ export default function BookAppointmentPage() {
               className="btn btn-primary"
               disabled={submitting || !doctorId}
             >
-              {submitting ? "Booking..." : "Confirm Appointment"}
+              {submitting && <span className="spinner" aria-hidden="true" />}
+              <span>{submitting ? "Booking..." : "Confirm Appointment"}</span>
             </button>
           </form>
         )}

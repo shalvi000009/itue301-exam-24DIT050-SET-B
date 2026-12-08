@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Appointment = require("../models/Appointment");
 const Doctor = require("../models/Doctor");
+const User = require("../models/User");
 const asyncHandler = require("../utils/asyncHandler");
 const appointmentEvents = require("../events/appointmentEvents");
 
@@ -188,7 +189,10 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
 
   appointment.status = expectedNextStatus;
   await appointment.save();
-  await appointment.populate("doctorId", "name specialization");
+  await appointment.populate([
+    { path: "doctorId", select: "name specialization" },
+    { path: "patientId", select: "name phone" }
+  ]);
 
   return res.status(200).json({
     success: true,
@@ -196,9 +200,40 @@ const updateAppointmentStatus = asyncHandler(async (req, res) => {
   });
 });
 
+// GET /api/v1/appointments/doctor/today
+// Returns today's non-cancelled appointments (for the linked doctor, or all doctors if unlinked).
+const getTodayDoctorQueue = asyncHandler(async (req, res) => {
+  const now = new Date();
+  const startOfToday = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
+  const endOfToday = new Date(startOfToday.getTime() + 86400000);
+
+  const doctorUser = await User.findById(req.user.id).select("doctorProfile");
+  const filter = {
+    date: { $gte: startOfToday, $lt: endOfToday },
+    status: { $ne: "cancelled" }
+  };
+
+  if (doctorUser && doctorUser.doctorProfile) {
+    filter.doctorId = doctorUser.doctorProfile;
+  }
+
+  const appointments = await Appointment.find(filter)
+    .sort({ timeSlot: 1, createdAt: 1 })
+    .populate("doctorId", "name specialization")
+    .populate("patientId", "name phone");
+
+  return res.status(200).json({
+    success: true,
+    data: appointments
+  });
+});
+
 module.exports = {
   bookAppointment,
   getMyAppointments,
   cancelAppointment,
-  updateAppointmentStatus
+  updateAppointmentStatus,
+  getTodayDoctorQueue
 };

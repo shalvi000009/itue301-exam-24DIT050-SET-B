@@ -30,6 +30,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       enum: ["patient", "doctor", "admin"],
       default: "patient"
+    },
+    // Optional link to a Doctor profile; when null, a doctor account manages all doctors' queues.
+    doctorProfile: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Doctor",
+      default: null
     }
   },
   {

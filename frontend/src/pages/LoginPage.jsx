@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/api";
 import { useAuth } from "../context/AuthContext";
+import Toast from "../components/Toast";
 
 // Handles patient/doctor sign-in and new patient registration.
 export default function LoginPage() {
@@ -15,6 +16,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState({ message: "", type: "success" });
 
   const toggleMode = () => {
     setIsRegister((prev) => !prev);
@@ -48,7 +50,9 @@ export default function LoginPage() {
         navigate("/my-appointments");
       }
     } catch (err) {
-      setError(err.message || "Authentication failed");
+      const msg = err.message || "Authentication failed";
+      setError(msg);
+      setToast({ message: msg, type: "error" });
     } finally {
       setLoading(false);
     }
@@ -56,6 +60,12 @@ export default function LoginPage() {
 
   return (
     <section className="auth-wrapper">
+      <Toast
+        message={toast.message}
+        type={toast.type}
+        onClose={() => setToast({ message: "", type: "success" })}
+      />
+
       <div className="card">
         <div className="page-header" style={{ marginBottom: "1rem" }}>
           <h1>{isRegister ? "Create Patient Account" : "Welcome to MediSlot"}</h1>
@@ -79,6 +89,7 @@ export default function LoginPage() {
                 <label htmlFor="name">Full Name</label>
                 <input
                   id="name"
+                  aria-label="Full Name"
                   type="text"
                   className="input"
                   value={name}
@@ -92,6 +103,7 @@ export default function LoginPage() {
                 <label htmlFor="phone">Phone (10 digits)</label>
                 <input
                   id="phone"
+                  aria-label="Phone number"
                   type="tel"
                   className="input mono"
                   value={phone}
@@ -108,6 +120,7 @@ export default function LoginPage() {
             <label htmlFor="email">Email Address</label>
             <input
               id="email"
+              aria-label="Email Address"
               type="email"
               className="input"
               value={email}
@@ -121,6 +134,7 @@ export default function LoginPage() {
             <label htmlFor="password">Password</label>
             <input
               id="password"
+              aria-label="Password"
               type="password"
               className="input"
               value={password}
@@ -132,13 +146,16 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading
-              ? isRegister
-                ? "Creating account..."
-                : "Signing in..."
-              : isRegister
-              ? "Register"
-              : "Sign In"}
+            {loading && <span className="spinner" aria-hidden="true" />}
+            <span>
+              {loading
+                ? isRegister
+                  ? "Creating account..."
+                  : "Signing in..."
+                : isRegister
+                ? "Register"
+                : "Sign In"}
+            </span>
           </button>
         </form>
 

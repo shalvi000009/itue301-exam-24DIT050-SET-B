@@ -61,7 +61,9 @@ const seedDatabase = async () => {
           email: "doctor@medislot.com",
           password: doctorPasswordHash,
           phone: "9999999999",
-          role: "doctor"
+          role: "doctor",
+          // Leave doctorProfile null so doctor@medislot.com can view today's queue for all clinic doctors.
+          doctorProfile: null
         }
       },
       { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }

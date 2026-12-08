@@ -3,7 +3,8 @@ const {
   bookAppointment,
   getMyAppointments,
   cancelAppointment,
-  updateAppointmentStatus
+  updateAppointmentStatus,
+  getTodayDoctorQueue
 } = require("../controllers/appointmentController");
 const authGuard = require("../middleware/authGuard");
 const authorize = require("../middleware/authorize");
@@ -19,7 +20,8 @@ router.post("/", authorize("patient"), validateAppointment, bookAppointment);
 router.get("/my", getMyAppointments);
 router.patch("/:id/cancel", cancelAppointment);
 
-// Doctor-only route to move an appointment to the next status.
+// Doctor-only routes for today's queue and forward status updates.
+router.get("/doctor/today", authorize("doctor"), getTodayDoctorQueue);
 router.patch("/:id/status", authorize("doctor"), updateAppointmentStatus);
 
 module.exports = router;
