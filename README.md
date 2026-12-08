@@ -71,10 +71,10 @@ It exposes distinct resource-oriented URIs (`/doctors`, `/appointments`) and use
 
 | Stage | Main JS Chunk (`index-*.js`) | Lazy Chunk (`DoctorPanel-*.js`) |
 | :--- | :--- | :--- |
-| Before lazy loading | TO BE FILLED BY STUDENT | N/A |
-| After lazy loading | TO BE FILLED BY STUDENT | TO BE FILLED BY STUDENT |
+| Before lazy loading | `274.04 kB` (`86.23 kB` gzip) | N/A |
+| After lazy loading | `275.76 kB` (`86.95 kB` gzip) | `0.57 kB` (`0.32 kB` gzip) |
 
-*Interpretation: TO BE FILLED BY STUDENT*
+*Interpretation: Wrapping `DoctorPanel` in `React.lazy` splits doctor-only UI into a separate `0.57 kB` on-demand chunk so patient visits never download it upfront (while Vite's dynamic preload helper adds ~1.7 kB to the initial shell).*
 
 ## Cache Timing Evidence
 
