@@ -1,15 +1,245 @@
-// Placeholder page shell for Phase 8 booking workflow.
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { apiRequest } from "../api/api";
+import { useAuth } from "../context/AuthContext";
+
+const TIME_SLOTS = [
+  "09:00",
+  "09:30",
+  "10:00",
+  "10:30",
+  "11:00",
+  "11:30",
+  "12:00",
+  "12:30"
+];
+
+// Format local today as YYYY-MM-DD for the date input min attribute.
+function getTodayDateString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function BookAppointmentPage() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const today = getTodayDateString();
+
+  const [doctors, setDoctors] = useState([]);
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
+  const [doctorId, setDoctorId] = useState("");
+  const [date, setDate] = useState(today);
+  const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
+  const [visitType, setVisitType] = useState("in-person");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [bookedAppointmentNo, setBookedAppointmentNo] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchDoctors() {
+      try {
+        const res = await apiRequest("/doctors");
+        if (!active) return;
+        const list = res.data || [];
+        setDoctors(list);
+
+        // Pre-select the first available doctor.
+        const firstAvailable = list.find((doc) => doc.isAvailable);
+        if (firstAvailable) {
+          setDoctorId(firstAvailable._id);
+        }
+      } catch (err) {
+        if (!active) return;
+        if (err.status === 401) {
+          logout();
+          navigate("/");
+          return;
+        }
+        setError(err.message || "Unable to load doctors");
+      } finally {
+        if (active) setLoadingDoctors(false);
+      }
+    }
+
+    fetchDoctors();
+    return () => {
+      active = false;
+    };
+  }, [logout, navigate]);
+
+  // Derive payable fee during render from the selected doctor and visit type (never in separate state).
+  const selectedDoctor = doctors.find((doc) => doc._id === doctorId);
+  const payableFee = selectedDoctor
+    ? visitType === "video"
+      ? Math.round(0.8 * selectedDoctor.consultationFee)
+      : selectedDoctor.consultationFee
+    : null;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setBookedAppointmentNo("");
+    setSubmitting(true);
+
+    try {
+      const res = await apiRequest("/appointments", {
+        method: "POST",
+        body: JSON.stringify({
+          doctorId,
+          date,
+          timeSlot,
+          visitType
+        })
+      });
+
+      setBookedAppointmentNo(res.data?.appointmentNo || "");
+    } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate("/");
+        return;
+      }
+      setError(err.message || "Unable to book appointment");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <section>
+    <section style={{ maxWidth: "620px", margin: "0 auto" }}>
       <div className="page-header">
         <h1>Book Appointment</h1>
         <p className="page-subtitle">
-          Select a specialist, clinic date, and 30-minute time slot.
+          Choose an available specialist, date, time slot, and consultation mode.
         </p>
       </div>
+
       <div className="card">
-        <p className="muted">Booking form will be implemented in Phase 8.</p>
+        {error && (
+          <div className="alert alert-error" role="alert" style={{ marginBottom: "1rem" }}>
+            {error}
+          </div>
+        )}
+
+        {bookedAppointmentNo && (
+          <div className="alert alert-success" role="status" style={{ marginBottom: "1rem" }}>
+            <strong>Appointment confirmed!</strong> Reference:{" "}
+            <span className="mono">{bookedAppointmentNo}</span>.{" "}
+            <Link to="/my-appointments" style={{ textDecoration: "underline", fontWeight: 700 }}>
+              View My Appointments
+            </Link>
+          </div>
+        )}
+
+        {loadingDoctors ? (
+          <div className="form-stack">
+            <div className="skeleton" style={{ height: "42px" }} />
+            <div className="skeleton" style={{ height: "42px" }} />
+            <div className="skeleton" style={{ height: "42px" }} />
+          </div>
+        ) : (
+          <form className="form-stack" onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="doctor">Doctor</label>
+              <select
+                id="doctor"
+                className="select"
+                value={doctorId}
+                onChange={(e) => setDoctorId(e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Select a doctor
+                </option>
+                {doctors.map((doc) => (
+                  <option
+                    key={doc._id}
+                    value={doc._id}
+                    disabled={!doc.isAvailable}
+                  >
+                    {doc.name} — {doc.specialization} ({"\u20B9"}
+                    {doc.consultationFee})
+                    {!doc.isAvailable ? " — Unavailable" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="date">Date</label>
+              <input
+                id="date"
+                type="date"
+                className="input"
+                min={today}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="timeSlot">Time Slot</label>
+              <select
+                id="timeSlot"
+                className="select mono"
+                value={timeSlot}
+                onChange={(e) => setTimeSlot(e.target.value)}
+                required
+              >
+                {TIME_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="visitType">Visit Type</label>
+              <select
+                id="visitType"
+                className="select"
+                value={visitType}
+                onChange={(e) => setVisitType(e.target.value)}
+                required
+              >
+                <option value="in-person">In-Person Consultation</option>
+                <option value="video">Video Consultation (20% off)</option>
+              </select>
+            </div>
+
+            <div
+              className="card"
+              style={{
+                backgroundColor: "var(--bg-page)",
+                padding: "0.9rem 1rem",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}
+            >
+              <span>Payable fee: </span>
+              <strong className="mono" style={{ fontSize: "1.15rem" }}>
+                {payableFee !== null ? `\u20B9${payableFee}` : "—"}
+              </strong>
+            </div>
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitting || !doctorId}
+            >
+              {submitting ? "Booking..." : "Confirm Appointment"}
+            </button>
+          </form>
+        )}
       </div>
     </section>
   );

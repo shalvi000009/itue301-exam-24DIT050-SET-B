@@ -1,10 +1,26 @@
+import React, { Suspense } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import NavBar from "./components/NavBar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import BookAppointmentPage from "./pages/BookAppointmentPage";
 import MyAppointmentsPage from "./pages/MyAppointmentsPage";
-import DoctorPanel from "./pages/DoctorPanel";
+
+// Lazy-load DoctorPanel so patients never download doctor tools in the initial bundle.
+const DoctorPanel = React.lazy(() => import("./pages/DoctorPanel"));
+
+// Styled loading fallback matching the clinic card design system.
+function DoctorToolsFallback() {
+  return (
+    <div className="card" role="status" aria-live="polite">
+      <p style={{ fontWeight: 700, marginBottom: "0.75rem" }}>
+        Loading doctor tools…
+      </p>
+      <div className="skeleton" style={{ height: "22px", width: "60%", marginBottom: "0.6rem" }} />
+      <div className="skeleton" style={{ height: "54px", width: "100%" }} />
+    </div>
+  );
+}
 
 // Simple fallback view for unknown routes.
 function NotFoundPage() {
@@ -46,7 +62,9 @@ export default function App() {
             path="/doctor"
             element={
               <ProtectedRoute requiredRole="doctor">
-                <DoctorPanel />
+                <Suspense fallback={<DoctorToolsFallback />}>
+                  <DoctorPanel />
+                </Suspense>
               </ProtectedRoute>
             }
           />
