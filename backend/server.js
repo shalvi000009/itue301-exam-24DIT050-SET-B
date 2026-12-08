@@ -7,6 +7,8 @@ const connectDB = require("./config/db");
 const requestLogger = require("./middleware/requestLogger");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/authRoutes");
+const doctorRoutes = require("./routes/doctorRoutes");
+const appointmentRoutes = require("./routes/appointmentRoutes");
 
 // Connect to MongoDB when the server starts.
 connectDB();
@@ -29,8 +31,8 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 app.use("/api/v1/auth", authRoutes);
-
-// Feature routes will be mounted here in later phases.
+app.use("/api/v1/doctors", doctorRoutes);
+app.use("/api/v1/appointments", appointmentRoutes);
 
 // 4. Handle unknown routes and centralize errors last.
 app.use(notFound);
