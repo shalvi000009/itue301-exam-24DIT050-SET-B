@@ -6,6 +6,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const requestLogger = require("./middleware/requestLogger");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const authRoutes = require("./routes/authRoutes");
 
 // Connect to MongoDB when the server starts.
 connectDB();
@@ -26,6 +27,8 @@ app.get("/api/v1/health", (req, res) => {
     data: { status: "ok" }
   });
 });
+
+app.use("/api/v1/auth", authRoutes);
 
 // Feature routes will be mounted here in later phases.
 
