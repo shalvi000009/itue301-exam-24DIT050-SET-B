@@ -4,17 +4,22 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
+const requestLogger = require("./middleware/requestLogger");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 // Connect to MongoDB when the server starts.
 connectDB();
 
 const app = express();
 
-// Enable Cross-Origin Resource Sharing and parse incoming JSON bodies.
+// 1. Log every incoming request and its response time.
+app.use(requestLogger);
+
+// 2. Enable Cross-Origin Resource Sharing and parse incoming JSON bodies.
 app.use(cors());
 app.use(express.json());
 
-// Basic health check endpoint to verify the API server is running.
+// 3. API routes.
 app.get("/api/v1/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -23,6 +28,10 @@ app.get("/api/v1/health", (req, res) => {
 });
 
 // Feature routes will be mounted here in later phases.
+
+// 4. Handle unknown routes and centralize errors last.
+app.use(notFound);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
